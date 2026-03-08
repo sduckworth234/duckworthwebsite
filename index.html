@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sam Duckworth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Suisse+Intl:wght@300;400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white: #fafaf8;
+      --off-white: #f2f1ee;
+      --stone: #e8e5df;
+      --warm-grey: #9e9b96;
+      --dark: #1a1916;
+      --ink: #2c2b27;
+      --accent: #b8a99a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 48px;
+      mix-blend-mode: difference;
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      opacity: 0.85;
+      transition: opacity 0.2s;
+    }
+
+    .nav-links a:hover { opacity: 1; }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      cursor: none;
+    }
+
+    .hero-slides {
+      position: absolute;
+      inset: 0;
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.4s ease;
+    }
+
+    .hero-slide.active { opacity: 1; }
+
+    /* Placeholder gradient images */
+    .slide-1 { background: linear-gradient(135deg, #7ec8c8 0%, #3a7bd5 30%, #1a3a5c 70%, #0d1f35 100%); }
+    .slide-2 { background: linear-gradient(160deg, #e8d5b7 0%, #c4956a 30%, #8b6041 60%, #3d2b1f 100%); }
+    .slide-3 { background: linear-gradient(120deg, #a8d5b5 0%, #4a9b6f 30%, #1e6b42 60%, #0d3520 100%); }
+    .slide-4 { background: linear-gradient(145deg, #c5d5e8 0%, #7aa3c4 30%, #3a6b8a 60%, #1a3a52 100%); }
+    .slide-5 { background: linear-gradient(130deg, #f0e6d3 0%, #d4b896 30%, #a88060 60%, #6b4a30 100%); }
+
+    /* Overlay for text readability */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.0) 40%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none;
+    }
+
+    .hero-text {
+      position: absolute;
+      bottom: 60px;
+      left: 48px;
+      z-index: 2;
+    }
+
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      font-weight: 300;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      margin-top: 12px;
+    }
+
+    /* Slide counter */
+    .slide-counter {
+      position: absolute;
+      bottom: 60px;
+      right: 48px;
+      z-index: 2;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      transition: background 0.3s, transform 0.3s;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: rgba(255,255,255,0.9);
+      transform: scale(1.3);
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+      mix-blend-mode: difference;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.5);
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s linear, width 0.3s, height 0.3s;
+      mix-blend-mode: difference;
+    }
+
+    /* ── SCROLL INDICATOR ── */
+    .scroll-hint {
+      position: absolute;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.6;
+    }
+
+    .scroll-hint span {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: white;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: white;
+      animation: scrollDown 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scrollDown {
+      0% { transform: scaleY(0); transform-origin: top; }
+      50% { transform: scaleY(1); transform-origin: top; }
+      51% { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* ── GALLERY SECTION ── */
+    .gallery-section {
+      padding: 100px 48px;
+      background: var(--white);
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--warm-grey);
+      margin-bottom: 60px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--stone);
+    }
+
+    /* Masonry grid */
+    .masonry {
+      columns: 3;
+      column-gap: 16px;
+    }
+
+    @media (max-width: 1000px) { .masonry { columns: 2; } }
+    @media (max-width: 600px) { .masonry { columns: 1; } }
+
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 16px;
+      overflow: hidden;
+      cursor: none;
+      position: relative;
+    }
+
+    .masonry-item .img-wrap {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .masonry-item img,
+    .masonry-item .placeholder-img {
+      width: 100%;
+      display: block;
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .masonry-item:hover img,
+    .masonry-item:hover .placeholder-img {
+      transform: scale(1.04);
+    }
+
+    /* Placeholder images using CSS gradients */
+    .placeholder-img {
+      width: 100%;
+      display: block;
+    }
+
+    .masonry-item .caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 40px 16px 14px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.45));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .masonry-item:hover .caption { opacity: 1; }
+
+    .caption-text {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.85);
+    }
+
+    /* ── ABOUT SECTION ── */
+    .about-section {
+      padding: 120px 48px;
+      background: var(--off-white);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    @media (max-width: 800px) {
+      .about-section { grid-template-columns: 1fr; gap: 40px; }
+    }
+
+    .about-img-wrap {
+      overflow: hidden;
+      aspect-ratio: 4/5;
+    }
+
+    .about-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #c5d5e8 0%, #7aa3c4 40%, #3a6b8a 100%);
+      transition: transform 0.6s ease;
+    }
+
+    .about-img-wrap:hover .about-placeholder {
+      transform: scale(1.03);
+    }
+
+    .about-content {}
+
+    .about-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--warm-grey);
+      margin-bottom: 32px;
+    }
+
+    .about-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      font-weight: 300;
+      line-height: 1.15;
+      color: var(--dark);
+      margin-bottom: 28px;
+    }
+
+    .about-body {
+      font-size: 0.9rem;
+      line-height: 1.85;
+      color: #5a5954;
+      max-width: 440px;
+      margin-bottom: 40px;
+    }
+
+    .about-link {
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 3px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .about-link:hover {
+      color: var(--warm-grey);
+      border-color: var(--warm-grey);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 48px;
+      background: var(--dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .footer-copy {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: rgba(255,255,255,0.8); }
+
+    /* ── PAGE: PORTFOLIO ── */
+    .page {
+      display: none;
+      min-height: 100vh;
+      padding: 140px 48px 100px;
+    }
+
+    .page.active { display: block; }
+
+    .page-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 300;
+      color: var(--dark);
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .page-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--warm-grey);
+      margin-bottom: 80px;
+    }
+
+    /* ── PAGE: ABOUT ── */
+    .about-page-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 100px;
+      align-items: start;
+    }
+
+    @media (max-width: 800px) { .about-page-grid { grid-template-columns: 1fr; } }
+
+    .about-page-body {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: #5a5954;
+    }
+
+    .about-page-body p { margin-bottom: 24px; }
+
+    .about-page-aside {}
+
+    .about-stat {
+      margin-bottom: 40px;
+    }
+
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 300;
+      color: var(--dark);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--warm-grey);
+      margin-top: 6px;
+    }
+
+    /* Fade-in on scroll */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Mobile nav */
+    @media (max-width: 600px) {
+      nav { padding: 20px 24px; }
+      .nav-links { gap: 20px; }
+      .hero-text, .scroll-hint, .slide-counter { display: none; }
+      .hero-text { display: block; left: 24px; bottom: 40px; }
+      .gallery-section, .about-section { padding: 60px 24px; }
+      footer { flex-direction: column; gap: 20px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo" onclick="showPage('home')">Sam Duckworth</a>
+    <ul class="nav-links">
+      <li><a href="#" onclick="showPage('home')">Home</a></li>
+      <li><a href="#" onclick="showPage('portfolio')">Portfolio</a></li>
+      <li><a href="#" onclick="showPage('about')">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- ══ HOME PAGE ══ -->
+  <div id="page-home" class="page active" style="padding:0; min-height:unset; display:block;">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-slides">
+        <div class="hero-slide slide-1 active"></div>
+        <div class="hero-slide slide-2"></div>
+        <div class="hero-slide slide-3"></div>
+        <div class="hero-slide slide-4"></div>
+        <div class="hero-slide slide-5"></div>
+      </div>
+
+      <div class="hero-text">
+        <h1 class="hero-name">Sam<br>Duckworth</h1>
+        <p class="hero-sub">Photographer &nbsp;·&nbsp; Drone Pilot &nbsp;·&nbsp; Northern Beaches</p>
+      </div>
+
+      <div class="scroll-hint">
+        <div class="scroll-line"></div>
+        <span>Scroll</span>
+      </div>
+
+      <div class="slide-counter" id="slideCounter"></div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="gallery-section">
+      <div class="section-label">Selected Work</div>
+
+      <div class="masonry" id="masonryGrid">
+        <!-- generated by JS -->
+      </div>
+    </section>
+
+    <!-- ABOUT TEASER -->
+    <section class="about-section fade-in">
+      <div class="about-img-wrap">
+        <div class="about-placeholder"></div>
+      </div>
+      <div class="about-content">
+        <p class="about-label">About</p>
+        <h2 class="about-heading">Capturing the coast from every angle</h2>
+        <p class="about-body">
+          Based on Sydney's Northern Beaches, I shoot landscapes and aerial photography that reveal the raw beauty of this stretch of coastline — from Manly to Palm Beach and everywhere in between.
+        </p>
+        <a href="#" class="about-link" onclick="showPage('about')">More about me</a>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <span class="footer-name">Sam Duckworth</span>
+      <ul class="footer-links">
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+      <span class="footer-copy">© 2025</span>
+    </footer>
+
+  </div>
+
+  <!-- ══ PORTFOLIO PAGE ══ -->
+  <div id="page-portfolio" class="page">
+    <h1 class="page-heading">Portfolio</h1>
+    <p class="page-sub">Northern Beaches &nbsp;·&nbsp; Aerial &nbsp;·&nbsp; Landscapes</p>
+
+    <div class="masonry" id="portfolioGrid">
+      <!-- generated by JS -->
+    </div>
+
+    <footer style="margin-top: 100px;">
+      <span class="footer-name">Sam Duckworth</span>
+      <ul class="footer-links">
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+      <span class="footer-copy">© 2025</span>
+    </footer>
+  </div>
+
+  <!-- ══ ABOUT PAGE ══ -->
+  <div id="page-about" class="page">
+    <h1 class="page-heading">About Me</h1>
+    <p class="page-sub">Photographer &nbsp;·&nbsp; Drone Pilot &nbsp;·&nbsp; Sydney</p>
+
+    <div class="about-page-grid">
+      <div class="about-page-body">
+        <p>
+          I'm Sam Duckworth — a photographer and drone pilot based on Sydney's Northern Beaches. My work focuses on the landscapes that define this coastline: the headlands, the surf, the still early mornings, and the golden hours that feel like they were made to be photographed.
+        </p>
+        <p>
+          With both feet on the ground and a drone in the air, I try to find perspectives that feel honest rather than showy — images that capture a place rather than perform it.
+        </p>
+        <p>
+          All photos are available as fine-art prints. Get in touch if you're interested.
+        </p>
+      </div>
+      <div class="about-page-aside">
+        <div class="about-stat">
+          <div class="stat-num">NBP</div>
+          <div class="stat-label">Northern Beaches</div>
+        </div>
+        <div class="about-stat">
+          <div class="stat-num">SYD</div>
+          <div class="stat-label">Based in Sydney, Australia</div>
+        </div>
+        <div class="about-stat" style="margin-top: 48px;">
+          <a href="mailto:hello@samduckworth.com" class="about-link">hello@samduckworth.com</a>
+        </div>
+      </div>
+    </div>
+
+    <footer style="margin-top: 100px;">
+      <span class="footer-name">Sam Duckworth</span>
+      <ul class="footer-links">
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+      <span class="footer-copy">© 2025</span>
+    </footer>
+  </div>
+
+  <script>
+    // ── Page routing ──
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+      const target = document.getElementById('page-' + id);
+      target.style.display = 'block';
+      window.scrollTo(0,0);
+    }
+
+    // ── Hero slideshow ──
+    const slides = document.querySelectorAll('.hero-slide');
+    const counter = document.getElementById('slideCounter');
+    let current = 0;
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i === 0 ? ' active' : '');
+      dot.onclick = () => goSlide(i);
+      counter.appendChild(dot);
+    });
+
+    function goSlide(n) {
+      slides[current].classList.remove('active');
+      counter.children[current].classList.remove('active');
+      current = n;
+      slides[current].classList.add('active');
+      counter.children[current].classList.add('active');
+    }
+
+    setInterval(() => goSlide((current + 1) % slides.length), 4500);
+
+    // ── Masonry placeholder photos ──
+    const photoData = [
+      { gradient: 'linear-gradient(135deg, #7ec8c8 0%, #3a7bd5 40%, #0d1f35 100%)', h: 320, label: 'Curl Curl Headland' },
+      { gradient: 'linear-gradient(160deg, #f0c987 0%, #e88b3a 40%, #6b2d0d 100%)', h: 240, label: 'Sunrise, Palm Beach' },
+      { gradient: 'linear-gradient(120deg, #a8d5b5 0%, #1e6b42 60%, #0d3520 100%)', h: 280, label: 'Aerial, Long Reef' },
+      { gradient: 'linear-gradient(145deg, #c5d5e8 0%, #3a6b8a 60%, #1a3a52 100%)', h: 380, label: 'Manly from above' },
+      { gradient: 'linear-gradient(130deg, #f5e6d3 0%, #a88060 50%, #4a2010 100%)', h: 260, label: 'Narrabeen Lake' },
+      { gradient: 'linear-gradient(150deg, #dce8f0 0%, #5a90b0 40%, #1a3a52 100%)', h: 300, label: 'Collaroy, low tide' },
+      { gradient: 'linear-gradient(135deg, #e8d5c5 0%, #b87040 40%, #5a2810 100%)', h: 220, label: 'Whale Beach dunes' },
+      { gradient: 'linear-gradient(120deg, #b5d8c8 0%, #3a8a68 50%, #0d3520 100%)', h: 340, label: 'Newport headland' },
+      { gradient: 'linear-gradient(145deg, #d8e8f5 0%, #4a7fa8 50%, #1a2f45 100%)', h: 260, label: 'Freshwater, dawn' },
+      { gradient: 'linear-gradient(155deg, #f5ead5 0%, #c8905a 40%, #6b3a18 100%)', h: 300, label: 'Mona Vale rock platform' },
+      { gradient: 'linear-gradient(130deg, #8dd5d8 0%, #2a7a8a 40%, #0d2f35 100%)', h: 240, label: 'Shelly Beach drone' },
+      { gradient: 'linear-gradient(140deg, #e0d5f0 0%, #8870c0 40%, #3a2060 100%)', h: 350, label: 'Bilgola dusk' },
+    ];
+
+    function buildMasonry(containerId, items) {
+      const container = document.getElementById(containerId);
+      items.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'masonry-item fade-in';
+        item.innerHTML = `
+          <div class="img-wrap">
+            <div class="placeholder-img" style="height:${p.h}px; background:${p.gradient};"></div>
+            <div class="caption"><span class="caption-text">${p.label}</span></div>
+          </div>`;
+        container.appendChild(item);
+      });
+    }
+
+    buildMasonry('masonryGrid', photoData);
+    buildMasonry('portfolioGrid', [...photoData, ...photoData.slice(0, 4)]);
+
+    // ── Scroll fade-in ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // ── Custom cursor ──
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('a, .masonry-item, .dot').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+        ring.style.width = '60px'; ring.style.height = '60px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+        ring.style.width = '36px'; ring.style.height = '36px';
+      });
+    });
+  </script>
+</body>
+</html>
